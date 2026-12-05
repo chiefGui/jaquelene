@@ -13,13 +13,13 @@ import {
   useState,
 } from "react";
 import { ComposerContext, useComposer } from "#renderer/chats/composer/context.ts";
-import { DocumentLinkMenu } from "#renderer/documents/document-link-menu.tsx";
 import { renderDocumentChip, useFollowDocumentLink } from "#renderer/documents/document-link.tsx";
-import { documentLinkOpener } from "#renderer/editor/openers.ts";
+import { mentionOpener } from "#renderer/editor/openers.ts";
+import { MentionMenu } from "#renderer/files/mention-menu.tsx";
 import type { Store } from "#renderer/store.ts";
 import { useScopedShortcut } from "#renderer/use-shortcut.ts";
 
-const triggerMenus = { [documentLinkOpener]: DocumentLinkMenu };
+const triggerMenus = { [mentionOpener]: MentionMenu };
 
 export interface Handle {
   focus: () => void;

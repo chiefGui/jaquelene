@@ -1,5 +1,6 @@
 import {
   embedOpener,
+  insertEmbeds,
   MarkdownEditor,
   type MarkdownEditorHandle,
   type TopExit,
@@ -10,20 +11,23 @@ import { ScrollArea } from "@jaquelene/ui/scroll-area";
 import { type ClipboardEvent, type KeyboardEvent, useEffect, useRef } from "react";
 import { flushSync } from "react-dom";
 import { defaultDocumentName } from "#bridge/documents.ts";
-import { DocumentLinkMenu } from "#renderer/documents/document-link-menu.tsx";
 import { renderDocumentChip, useFollowDocumentLink } from "#renderer/documents/document-link.tsx";
 import { type OpenDocument, showDocumentChanges } from "#renderer/documents/documents.ts";
 import { EditingDocumentId } from "#renderer/documents/editing-document-id.ts";
-import { imageEmbeds } from "#renderer/editor/image-embeds.tsx";
+import { imageEmbeds, toImageLink } from "#renderer/editor/image-embeds.tsx";
 import { ImageMenu } from "#renderer/editor/image-menu.tsx";
-import { documentLinkOpener, slashOpener } from "#renderer/editor/openers.ts";
+import { mentionOpener, slashOpener } from "#renderer/editor/openers.ts";
 import { SlashMenu } from "#renderer/editor/slash-menu.tsx";
+import { ImageMentions, type MentionImage, MentionMenu } from "#renderer/files/mention-menu.tsx";
 import { inputCaretAt, inputCaretX } from "#renderer/input-caret.ts";
 import { SaveError } from "#renderer/save-error.tsx";
 import { useStore } from "#renderer/store.ts";
 
+const embedImage: MentionImage = (image, trigger) =>
+  trigger.replace(insertEmbeds([toImageLink(image)]));
+
 const triggerMenus = {
-  [documentLinkOpener]: DocumentLinkMenu,
+  [mentionOpener]: MentionMenu,
   [slashOpener]: SlashMenu,
   [embedOpener]: ImageMenu,
 };
@@ -98,46 +102,48 @@ export function DocumentEditor({ openDocument, autoFocus, scrollId }: Props) {
   }
 
   return (
-    <EditingDocumentId value={id}>
-      <div className="flex h-full flex-col">
-        <SaveError autosave={openDocument} />
-        <ScrollArea
-          className="document-viewport flex-1"
-          contentClassName="document flex min-h-full flex-col"
-          data-scroll-restoration-id={scrollId}
-        >
-          <input
-            ref={nameInput}
-            autoFocus={autoFocus === "name"}
-            aria-label="Name"
-            className="document-name bg-transparent font-medium outline-none"
-            placeholder={defaultDocumentName}
-            value={name}
-            onChange={(event) => editor.current?.top.set(event.currentTarget.value)}
-            onKeyDown={handleNameKeyDown}
-            onPaste={handleNamePaste}
-          />
-          <MarkdownEditor
-            ref={editor}
-            autoFocus={autoFocus === "text"}
-            className="flex-1"
-            label="Text"
-            variant="document"
-            placeholder={`Start writing, type ${documentLinkOpener} to link a document or ${slashOpener} for commands…`}
-            triggerMenus={triggerMenus}
-            renderLink={renderDocumentChip}
-            onFollowLink={followDocumentLink}
-            embedRenderer={imageEmbeds}
-            defaultValue={text}
-            onChange={(newText) => edit("text", newText)}
-            top={{
-              defaultValue: name,
-              onChange: (newName) => flushSync(() => edit("name", newName)),
-              onExit: focusName,
-            }}
-          />
-        </ScrollArea>
-      </div>
-    </EditingDocumentId>
+    <ImageMentions value={embedImage}>
+      <EditingDocumentId value={id}>
+        <div className="flex h-full flex-col">
+          <SaveError autosave={openDocument} />
+          <ScrollArea
+            className="document-viewport flex-1"
+            contentClassName="document flex min-h-full flex-col"
+            data-scroll-restoration-id={scrollId}
+          >
+            <input
+              ref={nameInput}
+              autoFocus={autoFocus === "name"}
+              aria-label="Name"
+              className="document-name bg-transparent font-medium outline-none"
+              placeholder={defaultDocumentName}
+              value={name}
+              onChange={(event) => editor.current?.top.set(event.currentTarget.value)}
+              onKeyDown={handleNameKeyDown}
+              onPaste={handleNamePaste}
+            />
+            <MarkdownEditor
+              ref={editor}
+              autoFocus={autoFocus === "text"}
+              className="flex-1"
+              label="Text"
+              variant="document"
+              placeholder={`Start writing, type ${mentionOpener} to mention a file or ${slashOpener} for commands…`}
+              triggerMenus={triggerMenus}
+              renderLink={renderDocumentChip}
+              onFollowLink={followDocumentLink}
+              embedRenderer={imageEmbeds}
+              defaultValue={text}
+              onChange={(newText) => edit("text", newText)}
+              top={{
+                defaultValue: name,
+                onChange: (newName) => flushSync(() => edit("name", newName)),
+                onExit: focusName,
+              }}
+            />
+          </ScrollArea>
+        </div>
+      </EditingDocumentId>
+    </ImageMentions>
   );
 }

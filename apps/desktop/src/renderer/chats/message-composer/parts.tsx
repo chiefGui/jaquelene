@@ -2,16 +2,19 @@ import ArrowUp02Icon from "@hugeicons-pro/core-stroke-rounded/ArrowUp02Icon";
 import ImageAdd02Icon from "@hugeicons-pro/core-stroke-rounded/ImageAdd02Icon";
 import StopIcon from "@hugeicons-pro/core-stroke-rounded/StopIcon";
 import { HugeiconsIcon } from "@hugeicons/react";
+import type { Trigger } from "@jaquelene/markdown/editor";
 import { enterShortcut, escapeShortcut } from "@jaquelene/ui/keyboard";
 import { toasts } from "@jaquelene/ui/toast";
 import { TooltipButton } from "@jaquelene/ui/tooltip-button";
 import { createContext, type ReactNode, type Ref, use, useState } from "react";
+import type { NamedFile } from "#bridge/files.ts";
 import type { ModelChoice } from "#bridge/providers.ts";
 import { useComposer } from "#renderer/chats/composer/context.ts";
 import { Composer } from "#renderer/chats/composer/index.ts";
 import { type Draft, returnToDraft } from "#renderer/chats/drafts.ts";
 import { type StopStatus, useStop } from "#renderer/chats/use-stop.ts";
-import { documentLinkOpener } from "#renderer/editor/openers.ts";
+import { mentionOpener } from "#renderer/editor/openers.ts";
+import { ImageMentions, removeMention } from "#renderer/files/mention-menu.tsx";
 import { imagePicker } from "#renderer/images/image-picker.tsx";
 import { ImageTiles } from "#renderer/images/image-tiles.tsx";
 import { imageFiles } from "#renderer/images/images.ts";
@@ -92,6 +95,11 @@ export function Root({ ref, draft, modelSelection, onSend, onStop, children }: R
     addImages(chosenIds);
   }
 
+  function attachMention(image: NamedFile, trigger: Trigger) {
+    trigger.replace(removeMention);
+    attachImages([image.id]);
+  }
+
   function removeImage(imageId: string) {
     draft.imageIds.set(draft.imageIds.get().filter((id) => id !== imageId));
   }
@@ -128,9 +136,16 @@ export function Root({ ref, draft, modelSelection, onSend, onStop, children }: R
         sendFailed,
       }}
     >
-      <Composer.Root ref={ref} draft={draft.text} onSubmit={() => void send()} onEscape={stopReply}>
-        {children}
-      </Composer.Root>
+      <ImageMentions value={canAttachImages ? attachMention : null}>
+        <Composer.Root
+          ref={ref}
+          draft={draft.text}
+          onSubmit={() => void send()}
+          onEscape={stopReply}
+        >
+          {children}
+        </Composer.Root>
+      </ImageMentions>
     </MessageComposerContext>
   );
 }
@@ -180,7 +195,7 @@ export function Editor({ autoFocus }: { autoFocus?: boolean }) {
     <Composer.Editor
       autoFocus={autoFocus}
       label="Message"
-      placeholder={`Write a message, type ${documentLinkOpener} to link a document…`}
+      placeholder={`Write a message, type ${mentionOpener} to mention a file…`}
     />
   );
 }

@@ -18,7 +18,7 @@ import {
   type Trigger,
 } from "@jaquelene/markdown/editor";
 import { search } from "#bridge/search.ts";
-import { documentLinkOpener } from "#renderer/editor/openers.ts";
+import { mentionOpener } from "#renderer/editor/openers.ts";
 import { TriggerMenu } from "#renderer/editor/trigger-menu.tsx";
 
 interface SlashCommand {
@@ -92,11 +92,11 @@ const commandGroups: readonly { label: string; commands: readonly SlashCommand[]
         insertion: insertMarkup("inline", embedOpener),
       },
       {
-        label: "Document",
-        keywords: ["link", "mention"],
-        detail: documentLinkOpener,
+        label: "File",
+        keywords: ["link", "mention", "document"],
+        detail: mentionOpener,
         icon: FileTextIcon,
-        insertion: insertMarkup("inline", documentLinkOpener),
+        insertion: insertMarkup("inline", mentionOpener),
       },
       {
         label: "Web link",

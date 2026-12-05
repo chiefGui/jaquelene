@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "@jaquelene/ui/themes/jaquelene-midnight.css";
+
+@theme {
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-literata);
+
+  --color-page: oklch(0.12 0.018 290);
+  --color-heading: oklch(0.97 0.008 290);
+  --color-default: oklch(0.78 0.02 290);
+
+  --text-display: clamp(2.75rem, 5.6vw, 5.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.032em;
+  --text-lead: clamp(1.25rem, 1.6vw, 1.75rem);
+  --text-lead--line-height: 1.4;
+
+  --spacing-edge: clamp(0.5rem, 1.2vw, 1.75rem);
+
+  --animate-enter: enter 700ms cubic-bezier(0.2, 0, 0, 1) both;
+  --animate-word: word 450ms ease-out both;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+      filter: blur(4px);
+    }
+  }
+
+  @keyframes word {
+    from {
+      opacity: 0;
+      filter: blur(3px);
+    }
+  }
+}
+
+@theme inline {
+  --color-app-canvas: var(--theme-canvas);
+  --color-app-sunken: var(--theme-sunken);
+  --color-app-surface: var(--theme-surface);
+  --color-app-raised: var(--theme-raised);
+  --color-app-edge: var(--theme-edge);
+  --color-app-line: var(--theme-line);
+  --color-app-fill: var(--theme-fill);
+  --color-app-selected: var(--theme-selected);
+  --color-app-bubble: var(--theme-bubble);
+  --color-app-foreground: var(--theme-foreground);
+  --color-app-muted: var(--theme-muted);
+  --color-app-accent: var(--theme-accent);
+  --color-app-on-accent: var(--theme-on-accent);
+}

@@ -1,0 +1,26 @@
+---
+import { Font } from "astro:assets";
+import { DESCRIPTION, NAME } from "#content/site.ts";
+import "#styles.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex" />
+    <Font cssVariable="--font-literata" preload />
+    <Font cssVariable="--font-inter" preload />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <title>{NAME}</title>
+    <meta name="description" content={DESCRIPTION} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={NAME} />
+    <meta property="og:description" content={DESCRIPTION} />
+  </head>
+  <body class="overflow-x-clip bg-page font-sans text-default antialiased">
+    <slot />
+  </body>
+</html>

@@ -2,6 +2,9 @@
   "name": "@jaquelene/site",
   "private": true,
   "type": "module",
+  "imports": {
+    "#*": "./src/*"
+  },
   "scripts": {
     "dev": "astro dev",
     "check": "tsrs -p tsconfig.astro.json --runExternalCode",
@@ -10,7 +13,12 @@
   },
   "devDependencies": {
     "@astrojs/ts-content-mapper": "0.2.0",
+    "@fontsource-variable/inter": "catalog:",
+    "@fontsource-variable/literata": "catalog:",
+    "@jaquelene/ui": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
     "astro": "7.4.14",
+    "tailwindcss": "catalog:",
     "tsrs": "catalog:"
   }
 }

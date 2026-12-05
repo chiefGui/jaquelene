@@ -37,7 +37,7 @@
     "@jaquelene/settings": "workspace:*",
     "@jaquelene/ui": "workspace:*",
     "@lobehub/icons-static-svg": "1.106.0",
-    "@tailwindcss/vite": "4.3.5",
+    "@tailwindcss/vite": "catalog:",
     "@tanstack/react-router": "1.170.46",
     "@tanstack/react-virtual": "3.14.28",
     "@tanstack/router-cli": "1.168.1",
@@ -55,7 +55,7 @@
     "oxc-transform-react": "0.156.0",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "tailwindcss": "4.3.5",
+    "tailwindcss": "catalog:",
     "vite": "catalog:",
     "vite-plugin-electron": "1.2.0",
     "vite-plus": "catalog:"

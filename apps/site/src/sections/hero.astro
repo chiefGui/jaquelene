@@ -1,0 +1,34 @@
+---
+import AppFrame from "#components/app-frame.astro";
+import { DOWNLOAD_URL } from "#content/site.ts";
+---
+
+<section class="pt-[clamp(6.5rem,11vw,8.5rem)] pb-24">
+  <div class="mx-auto flex max-w-4xl flex-col items-center gap-7 px-4 text-center">
+    <h1 class="text-display font-semibold text-balance text-heading">
+      Roleplay with AI, right out of the box.
+    </h1>
+    <p class="text-lead">Free and open source. Runs locally on your computer.</p>
+    <a
+      href={DOWNLOAD_URL}
+      class="group inline-flex h-[3.2em] items-center gap-[0.6em] rounded-full bg-heading pr-[1.5em] pl-[1.25em] font-medium whitespace-nowrap text-page outline-none transition-transform duration-300 hover:scale-105 focus-visible:ring-2 focus-visible:ring-heading focus-visible:ring-offset-4 focus-visible:ring-offset-page motion-reduce:transition-none"
+    >
+      <svg
+        viewBox="0 0 16 16"
+        class="size-[1.2em] transition-transform duration-300 group-hover:translate-y-0.5 motion-reduce:transition-none"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M8 2.5v11M3.5 9 8 13.5 12.5 9"></path>
+      </svg>
+      Download for Mac
+    </a>
+  </div>
+  <div class="mt-14 md:mt-16">
+    <AppFrame />
+  </div>
+</section>

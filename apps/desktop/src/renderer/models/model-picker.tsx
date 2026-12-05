@@ -1,12 +1,12 @@
 import ArrowDown01Icon from "@hugeicons-pro/core-stroke-rounded/ArrowDown01Icon";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Popover } from "@jaquelene/ui/popover";
-import { useRef } from "react";
-import type { ModelsState, Provider } from "#bridge/providers.ts";
+import { Dialog } from "@jaquelene/ui/dialog";
+import { useRef, useState } from "react";
+import type { ModelChoice, ModelsState, Provider } from "#bridge/providers.ts";
 import { BrandLogo } from "#renderer/brands/brand-logo.tsx";
 import { effortLabels } from "#renderer/models/format-model.ts";
-import { ModelBrowser } from "#renderer/models/model-browser.tsx";
-import type { ModelOption, ModelSelection } from "#renderer/models/model-choice.ts";
+import { hasAnyModels, ModelBrowser, NoModels } from "#renderer/models/model-browser.tsx";
+import type { ModelSelection } from "#renderer/models/model-choice.ts";
 import { ReasoningList } from "#renderer/models/reasoning-list.tsx";
 
 interface Props {
@@ -17,55 +17,58 @@ interface Props {
 
 export function ModelPicker({ modelSelection, getFinalFocus, choosesEffort = true }: Props) {
   const { providers, selected, choose } = modelSelection;
+  const [isOpen, setIsOpen] = useState(false);
   const search = useRef<HTMLInputElement>(null);
+  const isReady = hasAnyModels(providers);
+  const showsReasoning = choosesEffort && selected !== undefined;
+
+  function confirm(choice: ModelChoice) {
+    choose(choice);
+    setIsOpen(false);
+  }
 
   return (
-    <Popover.Root>
-      <Popover.Trigger
+    <>
+      <button
+        type="button"
         aria-label={selected ? `Model: ${selected.model.name}` : "Choose a model"}
         className="interactive-quiet flex h-7 min-w-0 items-center gap-1.5 rounded-lg px-2.5"
+        onClick={() => setIsOpen(true)}
       >
         {selected ? (
-          <SelectedModel option={selected} showsEffort={choosesEffort} />
+          <>
+            <BrandLogo brand={selected.model.maker} />
+            <span className="truncate">{selected.model.name}</span>
+            {showsReasoning && selected.choice.effort && (
+              <span className="shrink-0 opacity-60">{effortLabels[selected.choice.effort]}</span>
+            )}
+          </>
         ) : (
           <NoModel providers={providers} />
         )}
         <HugeiconsIcon icon={ArrowDown01Icon} className="size-3.5 shrink-0" />
-      </Popover.Trigger>
-      <Popover.Content
-        side="top"
-        align="end"
-        aria-label="Models"
-        initialFocus={search}
-        finalFocus={getFinalFocus}
-        className="flex h-96 max-h-(--available-height) w-152 max-w-(--available-width) gap-0 overflow-hidden p-0"
-      >
-        <ModelBrowser
-          providers={providers}
-          selected={selected}
-          onChoose={choose}
-          searchRef={search}
-        />
-        {selected && choosesEffort && <ReasoningList selected={selected} onChoose={choose} />}
-      </Popover.Content>
-    </Popover.Root>
-  );
-}
-
-function SelectedModel({
-  option: { model, choice },
-  showsEffort,
-}: {
-  option: ModelOption;
-  showsEffort: boolean;
-}) {
-  return (
-    <>
-      <BrandLogo brand={model.maker} />
-      <span className="truncate">{model.name}</span>
-      {showsEffort && choice.effort && (
-        <span className="shrink-0 opacity-60">{effortLabels[choice.effort]}</span>
-      )}
+      </button>
+      <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
+        <Dialog.Content
+          initialFocus={search}
+          finalFocus={getFinalFocus}
+          className={isReady ? "flex h-[min(36rem,80vh)] w-200 max-w-[92vw] flex-col" : "w-80"}
+        >
+          <Dialog.Title className="sr-only">Choose a model</Dialog.Title>
+          {isReady ? (
+            <ModelBrowser
+              providers={providers}
+              selected={selected}
+              searchRef={search}
+              aside={showsReasoning && <ReasoningList selected={selected} onChoose={choose} />}
+              onChoose={choose}
+              onConfirm={confirm}
+            />
+          ) : (
+            <NoModels providers={providers} />
+          )}
+        </Dialog.Content>
+      </Dialog.Root>
     </>
   );
 }
@@ -76,5 +79,5 @@ function NoModel({ providers }: { providers: readonly Provider[] }) {
 
   if (hasStatus("Ready")) return "Choose a model";
   if (hasStatus("Loading")) return <span className="shimmer-text">Loading models…</span>;
-  return hasStatus("Failed") ? "Couldn’t load models" : "Set up a provider";
+  return hasStatus("Failed") ? "Couldn’t load models" : "Connect a provider";
 }

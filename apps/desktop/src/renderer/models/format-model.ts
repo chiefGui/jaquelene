@@ -1,4 +1,4 @@
-import type { Effort, Model, Pricing } from "#bridge/providers.ts";
+import { Capability, type Effort, type Model } from "#bridge/providers.ts";
 import { formatTokens } from "#renderer/format-tokens.ts";
 
 export const effortLabels: Record<Effort, string> = {
@@ -17,15 +17,23 @@ const priceFormat = new Intl.NumberFormat("en", {
   trailingZeroDisplay: "stripIfInteger",
 });
 
-function formatPricing(pricing: Pricing) {
-  if (pricing._tag === "Subscription") return "Included in your subscription";
+export const capabilityLabels: Record<Capability, string> = {
+  vision: "Vision",
+  reasoning: "Reasoning",
+  tools: "Tools",
+  imageGeneration: "Image generation",
+};
+
+export function describeCapabilities({ capabilities, contextLength }: Model) {
+  const shown = Capability.literals.filter((capability) => capabilities.includes(capability));
+  const context = contextLength === null ? [] : [`${formatTokens(contextLength)} context`];
+  return [...shown.map((capability) => capabilityLabels[capability]), ...context].join(" · ");
+}
+
+export function describeCost({ pricing }: Model) {
+  if (pricing._tag === "Subscription") return "No extra cost with your subscription";
   if (pricing._tag === "PayPerUse") return "Charged per use";
   const { inputPerMillion, outputPerMillion } = pricing;
   if (inputPerMillion === 0 && outputPerMillion === 0) return "Free";
-  return `${priceFormat.format(inputPerMillion)} in · ${priceFormat.format(outputPerMillion)} out`;
-}
-
-export function formatModelDetails({ contextLength, pricing }: Model) {
-  const context = contextLength === null ? [] : [`${formatTokens(contextLength)} context`];
-  return [...context, formatPricing(pricing)].join(" · ");
+  return `${priceFormat.format(inputPerMillion)} in · ${priceFormat.format(outputPerMillion)} out per million tokens`;
 }

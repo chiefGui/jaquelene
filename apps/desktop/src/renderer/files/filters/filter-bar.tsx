@@ -8,14 +8,10 @@ import type { Rule } from "#bridge/file-query.ts";
 import { AddFilter } from "#renderer/files/filters/add-filter.tsx";
 import { ChoiceLabel } from "#renderer/files/filters/choice-label.tsx";
 import { type Choice, type Facet, facetOf } from "#renderer/files/filters/facets.ts";
-import {
-  type FilterEditor,
-  otherJoin,
-  replaceAt,
-  toggleValue,
-} from "#renderer/files/filters/filter.ts";
+import { type FilterEditor, otherJoin, replaceAt } from "#renderer/files/filters/filter.ts";
 import { labelOf, useChoicesOf } from "#renderer/files/filters/use-choices.ts";
 import { menuTick } from "#renderer/menu-tick.tsx";
+import { toggleValue } from "#renderer/toggle-value.ts";
 
 const summaryLimit = 2;
 

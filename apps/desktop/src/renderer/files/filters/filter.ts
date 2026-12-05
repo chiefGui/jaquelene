@@ -13,10 +13,6 @@ export function otherJoin(join: Join): Join {
   return join === "and" ? "or" : "and";
 }
 
-export function toggleValue(values: readonly string[], value: string) {
-  return values.includes(value) ? values.filter((held) => held !== value) : [...values, value];
-}
-
 export function replaceAt(filter: Filter, index: number, next: Rule | null): Filter {
   return next === null || next.values.length === 0
     ? filter.toSpliced(index, 1)
